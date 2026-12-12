@@ -45,6 +45,10 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🐛 Fixed
 
+- **Uma queda curta do rdgen não derruba mais a execução do dia** ([`.github/workflows/build.yml`](./.github/workflows/build.yml),
+  passo "Versão a compilar"): o `curl` que lê a versão na página do rdgen tenta de novo até 5 vezes, um minuto entre
+  as tentativas, e desiste de cada conexão em 30 s. Em 12/12/2026 o `rdgen.crayoneater.org` ficou fora do ar e a
+  execução agendada falhou com `curl: (28)` depois de 134 s.
 - **Windows com dois serviços do RustDesk** ([`client/migrate-selfdesk.ps1`](./client/migrate-selfdesk.ps1)):
   na camilla (2026-11-21) havia `RustDesk` e `RustDeskSvc` com o mesmo exe, e a migração só parava o
   primeiro. Habilitado, o outro subiria o RustDesk no boot com a identidade do SelfDesk. Agora a migração

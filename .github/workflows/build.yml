@@ -61,7 +61,7 @@ jobs:
             VER="$INPUT_VERSION"
           else
             # a <option ... selected> do <select id="id_version"> da página do rdgen
-            VER="$(curl -fsSL "$RDGEN_URL/" | python3 -c '
+            VER="$(curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 60 --retry-all-errors "$RDGEN_URL/" | python3 -c '
           import re, sys
           html = sys.stdin.read()
           sel = re.search(r"<select[^>]*id=\"id_version\"[^>]*>(.*?)</select>", html, re.S)
