@@ -22,7 +22,7 @@ Os nomes dos arquivos não levam versão, então estes links sempre entregam a R
 | Windows 64             | [`selfdesk.exe`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk.exe) ou [`selfdesk.msi`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk.msi) |
 | Debian/Ubuntu x86_64   | [`selfdesk-x86_64.deb`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.deb)   |
 | Debian/Ubuntu ARM64    | [`selfdesk-aarch64.deb`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-aarch64.deb) |
-| Arch Linux x86_64      | [`selfdesk-x86_64.pkg.tar.zst`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst) (`sudo pacman -U`) |
+| Arch Linux x86_64      | [`selfdesk-x86_64.pkg.tar.zst`](https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst) (baixar e rodar `sudo pacman -U`) |
 | Outras distros Linux   | `.rpm`, `.AppImage` e `.flatpak` na [Release](https://github.com/self-labs/selfdesk/releases/latest) |
 
 Cada Release traz um `SHA256SUMS` para conferir os arquivos.
@@ -148,10 +148,15 @@ Sem script: o pacote conflita com o `rustdesk`, então os dois não convivem com
 confira que o pacote do RustDesk está no cache (`ls /var/cache/pacman/pkg/rustdesk-*`): é ele que permite
 voltar.
 
+O pacote não leva assinatura GPG (a conferência é pelo `SHA256SUMS` da Release). Como no Arch padrão o
+`RemoteFileSigLevel` exige `.sig` quando o `pacman -U` recebe uma URL, baixe o arquivo antes para o
+disco (onde vale `LocalFileSigLevel = Optional`).
+
 Atualizar, com o mesmo ID (a identidade fica no `SelfDesk.toml`, que o pacote não toca):
 
 ```bash
-sudo pacman -U https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst
+curl -fsSLo /tmp/selfdesk-x86_64.pkg.tar.zst https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst
+sudo pacman -U /tmp/selfdesk-x86_64.pkg.tar.zst
 ```
 
 Migrar do RustDesk, como usuário da sessão gráfica:
@@ -162,8 +167,9 @@ rustdesk --get-id
 sudo systemctl disable --now rustdesk
 sudo pacman -R rustdesk
 
-# 2. Instala o SelfDesk (sobe com um ID novo, trocado logo abaixo)
-sudo pacman -U https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst
+# 2. Baixa e instala o SelfDesk (sobe com um ID novo, trocado logo abaixo)
+curl -fsSLo /tmp/selfdesk-x86_64.pkg.tar.zst https://github.com/self-labs/selfdesk/releases/latest/download/selfdesk-x86_64.pkg.tar.zst
+sudo pacman -U /tmp/selfdesk-x86_64.pkg.tar.zst
 
 # 3. Traz a identidade, com o SelfDesk parado. Do usuário vai tudo menos o RustDesk2.toml (opções)
 sudo systemctl stop SelfDesk

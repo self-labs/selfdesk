@@ -45,6 +45,11 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🐛 Fixed
 
+- **Instrução do Arch falhava com 404 em `.pkg.tar.zst.sig`** ([`README.md`](./README.md),
+  [`.github/workflows/build.yml`](./.github/workflows/build.yml)): a Release não publica assinatura
+  GPG, e no Arch padrão `RemoteFileSigLevel` exige `.sig` quando o `pacman -U` recebe uma URL. Os
+  comandos e as notas da Release agora baixam o `.pkg.tar.zst` para o disco antes de rodar o
+  `pacman -U`.
 - **Uma queda curta do rdgen não derruba mais a execução do dia** ([`.github/workflows/build.yml`](./.github/workflows/build.yml),
   passo "Versão a compilar"): o `curl` que lê a versão na página do rdgen tenta de novo até 5 vezes, um minuto entre
   as tentativas, e desiste de cada conexão em 30 s. Em 12/12/2026 o `rdgen.crayoneater.org` ficou fora do ar e a

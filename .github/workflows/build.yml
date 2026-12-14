@@ -197,7 +197,7 @@ jobs:
           | Windows 64 | \`$EXENAME.exe\` (ou \`$EXENAME.msi\`) |
           | Debian/Ubuntu x86_64 | \`$EXENAME-x86_64.deb\` |
           | Debian/Ubuntu ARM64 | \`$EXENAME-aarch64.deb\` |
-          | Arch x86_64 | \`$EXENAME-x86_64.pkg.tar.zst\` (\`sudo pacman -U\`) |
+          | Arch x86_64 | \`$EXENAME-x86_64.pkg.tar.zst\` (baixar e rodar \`sudo pacman -U ./$EXENAME-x86_64.pkg.tar.zst\`) |
           | Outros Linux | \`.rpm\`, \`.AppImage\`, \`.flatpak\` |
 
           Conferência dos arquivos: \`SHA256SUMS\`.
