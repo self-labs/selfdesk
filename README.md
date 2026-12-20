@@ -142,6 +142,17 @@ Log em `C:\ProgramData\SelfDesk-migrate\migrate-selfdesk.log`, numa pasta que s�
 Administradores acessam: a tarefa SYSTEM roda uma cópia do script guardada nela, nunca o arquivo baixado. O serviço do RustDesk é achado pelo caminho do executável,
 então um `hbbs`/`hbbr` instalado pelo NSSM na mesma máquina nunca é tocado.
 
+#### Utilitários Windows
+
+- **Habilitar OpenSSH Server** ([`client/habilitar-ssh.ps1`](./client/habilitar-ssh.ps1)): instala e liga o `sshd` no boot, configura login só por chave em `administrators_authorized_keys` (desliga senha), define PowerShell como shell padrão e, quando `-Ponte` é passado, restringe a porta 22 somente ao IP/CIDR informado (PowerShell como Administrador):
+  ```powershell
+  [Net.ServicePointManager]::SecurityProtocol='Tls12'; iwr -useb https://raw.githubusercontent.com/self-labs/selfdesk/master/client/habilitar-ssh.ps1 -OutFile $env:TEMP\habilitar-ssh.ps1; powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\habilitar-ssh.ps1 -Chave 'ssh-ed25519 AAAA... usuario@host' -Ponte '192.0.2.10'
+  ```
+- **Diagnóstico somente leitura** ([`client/diagnostico-windows.ps1`](./client/diagnostico-windows.ps1)): coleta sistema, discos/SMART, espaço recuperável, processos, inicialização, tarefas agendadas, serviços, Defender, Windows Update, eventos de erro dos últimos 7 dias, `DISM CheckHealth` e programas instalados sem alterar nada:
+  ```bash
+  ssh <host-windows> 'powershell -NoProfile -ExecutionPolicy Bypass -Command -' < client/diagnostico-windows.ps1
+  ```
+
 ### Arch Linux (Omarchy)
 
 Sem script: o pacote conflita com o `rustdesk`, então os dois não convivem como no Debian, e a troca é feita

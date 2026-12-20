@@ -10,6 +10,13 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### ✨ Added
 
+- **Utilitários Windows em `client/`** ([`client/habilitar-ssh.ps1`](./client/habilitar-ssh.ps1),
+  [`client/diagnostico-windows.ps1`](./client/diagnostico-windows.ps1), README, seção "Utilitários
+  Windows"): `habilitar-ssh.ps1` instala e ativa o OpenSSH Server no Windows com login só por chave
+  (`-Chave`), PowerShell como shell padrão e restrição opcional de firewall na porta 22 (`-Ponte`
+  e `-NomeRegra`, sem dados de cliente); `diagnostico-windows.ps1` faz diagnóstico somente leitura
+  de sistema, discos/SMART, RAM, inicialização, serviços, Defender, Windows Update, eventos dos
+  últimos 7 dias e `DISM CheckHealth`.
 - **Migrar e atualizar clientes com um comando** ([`client/`](./client/), README, seção "Migrar e
   atualizar clientes"): o `migrate-selfdesk.sh` troca o RustDesk pelo SelfDesk num Debian/Ubuntu
   mantendo o ID e a senha permanente, e com `--update` reinstala o `.deb` da Release mais recente
