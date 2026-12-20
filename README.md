@@ -6,7 +6,7 @@
 
 Cliente de acesso remoto da Self-Labs, baseado no [RustDesk](https://github.com/rustdesk/rustdesk).
 Ele já vem apontado para o servidor próprio (`rustdesk-id.selflabs.org`) e para o console
-[CortenDesk](https://rustdesk.selflabs.org), com a marca Self-Labs. É só instalar e definir a senha:
+[CortenDesk](https://selfdesk.selflabs.org), com a marca Self-Labs. É só instalar e definir a senha:
 nada de colar servidor e chave à mão em cada máquina.
 
 Os instaladores são gerados pelo [rdgen](https://github.com/bryangerlach/rdgen) a partir do
@@ -231,7 +231,7 @@ configuração, e o usuário não consegue trocar), o que é **padrão** (vem pr
 | :------------------- | :---------------------------------------------------------------------------------------- |
 | Servidor de ID/relay | `rustdesk-id.selflabs.org` (relay deduzido na 21117), em **Configurações → Rede**         |
 | Key                  | a chave pública do servidor Self-Labs                                                     |
-| API                  | `https://rustdesk.selflabs.org` (CortenDesk: a máquina aparece no console)                |
+| API                  | `https://selfdesk.selflabs.org` (CortenDesk: a máquina aparece no console)                |
 | Tema                 | segue o sistema                                                                           |
 | Instalação e Configurações | liberadas                                                                           |
 | Direção              | recebe e faz conexões                                                                     |

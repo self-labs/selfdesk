@@ -7,7 +7,7 @@ remote access client. It is not compiled here: the public [rdgen](https://rdgen.
 service builds it from [`selfdesk.json`](./selfdesk.json), and a GitHub Actions workflow downloads the
 results, adjusts the Linux packages and publishes them as a GitHub Release. The client comes
 preconfigured for the self-hosted server (`rustdesk-id.selflabs.org`, port 21116) and the CortenDesk
-console/API (`https://rustdesk.selflabs.org`), with no baked password.
+console/API (`https://selfdesk.selflabs.org`), with no baked password.
 
 User-facing docs (README, CHANGELOG, workflow comments, script comments) are in Brazilian
 Portuguese with full accentuation. Commit messages are in English (Conventional Commits).
@@ -94,7 +94,7 @@ to the same layout:
   link. Side effect: the logs become `selfdesk_rCURRENT.log`, and anything that greps for
   `SelfDesk --server` must accept the lowercase name.
 - The `key` in `selfdesk.json` is the server's **public** key; it is meant to be in the client.
-- CortenDesk (`/downloads` on `rustdesk.selflabs.org`) serves its own uploaded copies of the
+- CortenDesk (`/downloads` on `selfdesk.selflabs.org`) serves its own uploaded copies of the
   `.exe` and `.deb`, stored on the server, not links to the Release. After a new Release they must be
   uploaded again by hand.
 - The `actions/*@v4`/`@v5` versions in the workflow run on Node 20, which GitHub is deprecating.

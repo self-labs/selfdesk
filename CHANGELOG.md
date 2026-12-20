@@ -29,6 +29,11 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🔧 Changed
 
+- **Console/API Server trocado para `https://selfdesk.selflabs.org`** ([`selfdesk.json`](./selfdesk.json),
+  [`README.md`](./README.md), [`CLAUDE.md`](./CLAUDE.md)): `apiServer` e `urlLink` passam de
+  `https://rustdesk.selflabs.org` para `https://selfdesk.selflabs.org` (o `rustdesk-id.selflabs.org`
+  de ID/relay não muda). Passa a valer nos instaladores a partir da próxima Release (ou de uma
+  execução manual do `build.yml` com `force=true`).
 - **README com o passo a passo de cada sistema** (seção "Migrar e atualizar clientes"): a ordem da
   migração no Debian/Ubuntu e no Windows (`--check`/`-Check`, migrar, testar a conexão, `--finalize`/
   `-Finalize`, e `--rollback`/`-Rollback` para voltar), a tabela de opções do script do Windows, e uma
