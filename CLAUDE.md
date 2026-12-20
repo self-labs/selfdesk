@@ -30,6 +30,7 @@ client/diagnostico-windows.ps1 read-only Windows diagnostics (system, SMART, RAM
 client/habilitar-ssh.ps1    enable Windows OpenSSH Server (key-only, PowerShell default shell, optional -Ponte firewall restriction)
 client/migrate-selfdesk.ps1 Windows twin (MSI, scheduled task as SYSTEM; untested on Windows as of 2026-11-20)
 client/migrate-selfdesk.sh migrate a Debian/Ubuntu client from RustDesk keeping the ID, --update (public, no client names)
+client/tela-local.sh       move the rd-session@ XFCE from Xorg on tty7 to Xvfb :0 (HDMI shows the tty1 login), remove Google Remote Desktop, GRUB password
 scripts/repack-deb.sh      lowercase binary, /usr/bin/selfdesk and the alias in the rdgen .deb (see below)
 scripts/repack-arch.sh     rewrites the rdgen .pkg.tar.zst into the selfdesk package (see below)
 .github/workflows/build.yml  daily check, build (windows then linux), release

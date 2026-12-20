@@ -17,6 +17,21 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
   e `-NomeRegra`, sem dados de cliente); `diagnostico-windows.ps1` faz diagnóstico somente leitura
   de sistema, discos/SMART, RAM, inicialização, serviços, Defender, Windows Update, eventos dos
   últimos 7 dias e `DISM CheckHealth`.
+- **Tela local com senha num servidor Debian/Ubuntu** ([`client/tela-local.sh`](./client/tela-local.sh),
+  README, seção "Tela local com senha"): `aplicar` passa a sessão XFCE do `rd-session@` do Xorg do tty7
+  para um Xvfb `:0` sem seat, tty, placa de vídeo, teclado ou mouse físicos, com cookie MIT novo a cada
+  partida e o teclado do `/etc/default/keyboard`; o monitor passa a mostrar o login do tty1, que pede
+  senha, e o SelfDesk continua sem senha. `remover-google` tira o Google Remote Desktop (fora do `seat0`
+  o SelfDesk seguiria o XFCE dele no `:20`), `grub` põe senha para editar o boot, mantém o boot normal
+  sem senha e tira o modo de recuperação, `estado` mostra a tela que o SelfDesk pegou, e `desfazer` e
+  `grub-desfazer` voltam atrás. Validado em 2026-12-20 num servidor Ubuntu 20.04 sem Google Remote
+  Desktop; a versão com cookie e o `remover-google` ainda não foram testados.
+  `aplicar` também grava `/etc/systemd/system/SelfDesk.service.d/20-escolhe-sessao-x11.conf`
+  (`XDG_SESSION_TYPE=tty`, `desfazer` apaga): no systemd 256 em diante (Debian 13) um usuário com linger
+  ganha uma sessão `manager` que o RustDesk trata como `x11`, e num cliente com UniFi OS Server o
+  `--server` subia com esse usuário, sem o cookie do `:0`, e a conexão era recusada; com `tty` o SelfDesk
+  pula essas sessões e fica com a do `rd-session@`, corrigido nesse cliente em 2026-12-20. `estado` mostra
+  o dono de cada `--server` e avisa quando não é o usuário da sessão.
 - **Migrar e atualizar clientes com um comando** ([`client/`](./client/), README, seção "Migrar e
   atualizar clientes"): o `migrate-selfdesk.sh` troca o RustDesk pelo SelfDesk num Debian/Ubuntu
   mantendo o ID e a senha permanente, e com `--update` reinstala o `.deb` da Release mais recente

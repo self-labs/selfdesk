@@ -102,6 +102,47 @@ done
 > Não funciona como `curl ... | sudo bash`: o script se relança pelo próprio arquivo para sobreviver à
 > queda do SSH. Por isso ele é salvo antes de rodar.
 
+### Tela local com senha (Debian/Ubuntu)
+
+O [`client/tela-local.sh`](./client/tela-local.sh) tira a sessão gráfica do SelfDesk do monitor da máquina:
+ela passa do Xorg do tty7 (onde quem ligasse um monitor caía na sessão já aberta) para um X virtual, o
+Xvfb `:0`, sem seat, sem tty, sem placa de vídeo e sem teclado e mouse físicos. Só o SelfDesk vê essa tela,
+e o monitor mostra o login de texto do tty1, que pede usuário e senha. O SelfDesk continua sem senha. Vale
+para servidores com a sessão no serviço `rd-session@<usuário>`.
+
+Rode como o usuário da sessão (não como root), **pelo SSH**, nunca pelo SelfDesk, cuja tela cai uns
+20 segundos na troca:
+
+```bash
+curl -fsSLo ~/tela-local.sh https://raw.githubusercontent.com/self-labs/selfdesk/master/client/tela-local.sh && bash ~/tela-local.sh aplicar
+```
+
+| Subcomando       | O que faz                                                                           |
+| :--------------- | :---------------------------------------------------------------------------------- |
+| `aplicar`        | troca o Xorg do tty7 pelo Xvfb `:0` (remove antes o Google Remote Desktop)          |
+| `estado`         | só mostra o estado, a tela que o SelfDesk pegou e se o X pede cookie                |
+| `remover-google` | remove o Google Remote Desktop (o acesso fica SSH + SelfDesk)                       |
+| `desfazer`       | volta ao Xorg no tty7                                                               |
+| `grub`           | senha no GRUB para editar o boot, boot normal sem senha, sem modo de recuperação    |
+| `grub-desfazer`  | devolve o GRUB original                                                             |
+
+O `aplicar` também grava o drop-in `SelfDesk.service.d/20-escolhe-sessao-x11.conf`
+(`XDG_SESSION_TYPE=tty`): sem ele, no Debian 13 o SelfDesk pode escolher a sessão de outro usuário com
+linger, e o `--server` sem o cookie do `:0` recusa a conexão. O `estado` mostra com qual usuário o
+`--server` roda.
+
+Os originais ficam em `/var/backups/tela-local`, que só o root lê. Confira com `reboot`, três seguidos,
+nunca só com `restart`.
+
+> [!IMPORTANT]
+> **Por que o Google Remote Desktop sai:** fora do `seat0`, o RustDesk segue o `xfce4-panel` mais novo do
+> usuário, e o Google abre um segundo XFCE do mesmo usuário no `:20`: o SelfDesk pularia para lá. Depois
+> do `remover-google`, falta remover a máquina em remotedesktop.google.com, na conta Google dona dela.
+
+> [!WARNING]
+> O disco não é criptografado: quem tirar o disco, ou dar boot por um pendrive, lê os arquivos. Senha na
+> BIOS e boot só pelo disco interno fecham o pendrive; o disco, só uma reinstalação com criptografia.
+
 ### Windows
 
 > [!WARNING]
