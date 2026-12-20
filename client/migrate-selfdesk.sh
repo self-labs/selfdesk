@@ -73,6 +73,10 @@ fi
 
 pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
 
+crd_installed() {
+  pkg_installed chrome-remote-desktop || systemctl cat 'chrome-remote-desktop@.service' >/dev/null 2>&1
+}
+
 detect_user() {
   if [[ -n "${SESSION_USER:-}" ]]; then echo "$SESSION_USER"; return; fi
   # dono do processo "--server" do RustDesk ou do SelfDesk (o que captura a tela)
@@ -148,7 +152,11 @@ show_state() {
   else
     [[ -f "$DROPIN_NEW/10-wait-for-x0.conf" ]] && log "drop-in do :0 em $DROPIN_NEW" || warn "sem drop-in do :0 em $DROPIN_NEW"
   fi
-  [[ -f "$CRD_NEW" ]] && log "Chrome Remote Desktop: $(grep -E '^(After|Restart)=' "$CRD_NEW" | tr '\n' ' ')" || warn "sem $CRD_NEW"
+  if crd_installed; then
+    [[ -f "$CRD_NEW" ]] && log "Chrome Remote Desktop: $(grep -E '^(After|Restart)=' "$CRD_NEW" | tr '\n' ' ')" || warn "sem $CRD_NEW"
+  else
+    log "Chrome Remote Desktop: ausente"
+  fi
   log "ultimo DISPLAY do SelfDesk: DISPLAY: $(last_display) (o certo nesta maquina e $DISP)"
   pkg_installed selfdesk && log "ID do SelfDesk: $(get_id_as selfdesk)"
 }
@@ -178,13 +186,17 @@ move_dropins_to_selfdesk() {
     rmdir "$DROPIN_OLD" 2>/dev/null || true
     log "drop-in do :0 movido para $DROPIN_NEW"
   elif [[ "$DISP" != ":1" && ! -f "$DROPIN_NEW/10-wait-for-x0.conf" ]]; then
-    warn "nenhum drop-in do :0 encontrado: o SelfDesk pode capturar a tela do Chrome Remote Desktop"
+    if crd_installed; then
+      warn "nenhum drop-in do :0 encontrado: o SelfDesk pode capturar a tela do Chrome Remote Desktop"
+    else
+      warn "nenhum drop-in do :0 encontrado: o SelfDesk pode subir antes do :0"
+    fi
   fi
   if [[ -f "$CRD_OLD" ]]; then
     mv "$CRD_OLD" "$CRD_NEW"
     sed -i 's/^After=rustdesk\.service$/After=SelfDesk.service/' "$CRD_NEW"
     log "Chrome Remote Desktop agora espera o $SD_UNIT"
-  elif [[ ! -f "$CRD_NEW" ]]; then
+  elif crd_installed && [[ ! -f "$CRD_NEW" ]]; then
     warn "nenhum drop-in do Chrome Remote Desktop encontrado"
   fi
   ensure_crd_restart

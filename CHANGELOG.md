@@ -50,6 +50,12 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🐛 Fixed
 
+- **Aviso falso de drop-in do Chrome Remote Desktop em máquinas sem ele**
+  ([`client/migrate-selfdesk.sh`](./client/migrate-selfdesk.sh)): `show_state` e
+  `move_dropins_to_selfdesk` agora conferem se o pacote ou a unit
+  `chrome-remote-desktop@.service` existe antes de cobrar `10-after-selfdesk.conf`, exibindo
+  `Chrome Remote Desktop: ausente` em servidores onde ele já foi removido (como após
+  `tela-local.sh`).
 - **Instrução do Arch falhava com 404 em `.pkg.tar.zst.sig`** ([`README.md`](./README.md),
   [`.github/workflows/build.yml`](./.github/workflows/build.yml)): a Release não publica assinatura
   GPG, e no Arch padrão `RemoteFileSigLevel` exige `.sig` quando o `pacman -U` recebe uma URL. Os
