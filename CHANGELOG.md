@@ -29,6 +29,13 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🔧 Changed
 
+- **Build migrado para o `rdgen` próprio (`rdgen.selflabs.org`) e checagem semanal**
+  ([`.github/workflows/build.yml`](./.github/workflows/build.yml), [`README.md`](./README.md),
+  [`CLAUDE.md`](./CLAUDE.md)): sai do `rdgen.crayoneater.org` público (que passou a dar timeout de
+  conexão com os runners) para a instância própria respaldada pelo fork limpo
+  [`self-labs/rdgen`](https://github.com/self-labs/rdgen), com Basic Auth via secrets
+  `RDGEN_USER` e `RDGEN_PASS`. O agendamento muda de diário para semanal (domingos às 01:23,
+  horário de São Paulo).
 - **Console/API Server trocado para `https://selfdesk.selflabs.org`** ([`selfdesk.json`](./selfdesk.json),
   [`README.md`](./README.md), [`CLAUDE.md`](./CLAUDE.md)): `apiServer` e `urlLink` passam de
   `https://rustdesk.selflabs.org` para `https://selfdesk.selflabs.org` (o `rustdesk-id.selflabs.org`

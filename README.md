@@ -9,9 +9,10 @@ Ele já vem apontado para o servidor próprio (`rustdesk-id.selflabs.org`) e par
 [CortenDesk](https://selfdesk.selflabs.org), com a marca Self-Labs. É só instalar e definir a senha:
 nada de colar servidor e chave à mão em cada máquina.
 
-Os instaladores são gerados pelo [rdgen](https://github.com/bryangerlach/rdgen) a partir do
-[`selfdesk.json`](./selfdesk.json) e publicados nas [Releases](https://github.com/self-labs/selfdesk/releases)
-por um workflow que roda todo dia e acompanha as versões novas do RustDesk sozinho.
+Os instaladores são gerados pela instância própria do [rdgen](https://github.com/self-labs/rdgen)
+(`rdgen.selflabs.org`) a partir do [`selfdesk.json`](./selfdesk.json) e publicados nas
+[Releases](https://github.com/self-labs/selfdesk/releases) por um workflow que roda toda semana
+(domingos) e acompanha as versões novas do RustDesk sozinho.
 
 ## Download
 
@@ -251,10 +252,9 @@ permanente é definida em cada máquina.
 
 ## Builds automáticos
 
-O workflow [`build.yml`](./.github/workflows/build.yml) roda todo dia às 01:23 (horário de São Paulo):
+O workflow [`build.yml`](./.github/workflows/build.yml) roda todo domingo às 01:23 (horário de São Paulo):
 
-1. Lê a versão padrão do [rdgen público](https://rdgen.crayoneater.org). O rdgen só compila as versões
-   do RustDesk que ele suporta, então uma versão nova só entra depois que ele a adiciona.
+1. Lê a versão padrão do rdgen próprio (`rdgen.selflabs.org`, fork [`self-labs/rdgen`](https://github.com/self-labs/rdgen)). O rdgen consulta as releases estáveis do RustDesk (`1.5.0+`) e aplica os patches necessários.
 2. Se a Release `v<versão>` ainda não existe, gera Windows e depois Linux com o
    [rdgen-cli](https://github.com/AlekseyLapunov/rdgen-cli) (cerca de 40 minutos cada).
 3. Publica a Release com todos os arquivos e o `SHA256SUMS`, marcada como a mais recente.
@@ -264,7 +264,7 @@ rdgen, e `force` refaz uma Release que já existe (por exemplo, depois de mudar 
 
 ## Personalizar
 
-- **Configuração:** abra o [rdgen](https://rdgen.crayoneater.org), use **Load Configuration** com o
+- **Configuração:** abra o rdgen próprio (`https://rdgen.selflabs.org`), use **Load Configuration** com o
   `selfdesk.json`, ajuste e salve com **Save Configuration** por cima dele. Depois rode o workflow com `force`.
 - **Imagens:** as três de [`brand/`](./brand/) (ícone, logo e tela de privacidade) saem do
   [`build-brand.py`](./brand/build-brand.py) a partir do logo da Self-Labs. Regeradas, elas precisam

@@ -1,14 +1,16 @@
 # SelfDesk: build automático do cliente RustDesk customizado
 # versão: 2026.11.20-2
 #
-# Uma vez por dia, lê a versão padrão do rdgen público (rdgen.crayoneater.org). Se ainda não existe
-# a Release v<versão> neste repo, gera o cliente com o selfdesk.json (Windows 64 e Linux
-# x86_64/aarch64) e publica a Release. Os nomes dos arquivos não levam versão, então
-# /releases/latest/download/<arquivo> é uma URL estável (usada pelo script de instalação).
+# Uma vez por semana (domingos às 01:23 em São Paulo), lê a versão padrão do rdgen próprio
+# (rdgen.selflabs.org, fork self-labs/rdgen). Se ainda não existe a Release v<versão> neste repo,
+# gera o cliente com o selfdesk.json (Windows 64 e Linux x86_64/aarch64) e publica a Release.
+# Os nomes dos arquivos não levam versão, então /releases/latest/download/<arquivo> é uma URL
+# estável (usada pelo script de instalação).
 #
-# Por que a versão vem do rdgen e não do RustDesk: o rdgen só compila as versões que ele lista
-# (VERSION_CHOICES), porque os patches dele dependem de cada versão. Uma versão nova do RustDesk
-# só vira build depois que o rdgen a adiciona.
+# Por que a versão vem do rdgen e não do RustDesk: o rdgen consulta as releases oficiais do
+# rustdesk/rustdesk (1.5.0+) e aplica os patches dele de acordo com cada versão. Uma versão nova
+# do RustDesk só vira build depois que entra no rdgen (se um patch quebrar, basta Sync fork em
+# self-labs/rdgen e rebuild da stack rdgen na VPS Oracle).
 #
 # Disparo manual (Actions > build > Run workflow): "version" força uma versão da lista do rdgen,
 # "force" apaga a Release existente (e a tag) e publica de novo só com os arquivos novos
@@ -18,7 +20,7 @@ name: build
 
 on:
   schedule:
-    - cron: "23 4 * * *" # 01:23 em São Paulo
+    - cron: "23 4 * * 0" # domingos às 01:23 em São Paulo (1x por semana)
   workflow_dispatch:
     inputs:
       version:
@@ -38,7 +40,7 @@ permissions:
   contents: write
 
 env:
-  RDGEN_URL: https://rdgen.crayoneater.org
+  RDGEN_URL: https://rdgen.selflabs.org
   RDGEN_CLI_REPO: https://github.com/AlekseyLapunov/rdgen-cli.git
   RDGEN_CLI_SHA: 3e3a1543fab5635ea48a97360edff10af5a819c6 # fixado: o cliente roda com o token do repo
   CONFIG: selfdesk.json
@@ -55,13 +57,19 @@ jobs:
         id: version
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          RDGEN_USER: ${{ secrets.RDGEN_USER }}
+          RDGEN_PASS: ${{ secrets.RDGEN_PASS }}
         run: |
           set -euo pipefail
           if [ -n "${INPUT_VERSION:-}" ]; then
             VER="$INPUT_VERSION"
           else
+            if [ -z "${RDGEN_USER:-}" ] || [ -z "${RDGEN_PASS:-}" ]; then
+              echo "::error::Defina os secrets RDGEN_USER e RDGEN_PASS no repositório"
+              exit 1
+            fi
             # a <option ... selected> do <select id="id_version"> da página do rdgen
-            VER="$(curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 60 --retry-all-errors "$RDGEN_URL/" | python3 -c '
+            VER="$(curl -fsSL -u "$RDGEN_USER:$RDGEN_PASS" --connect-timeout 30 --retry 5 --retry-delay 60 --retry-all-errors "$RDGEN_URL/" | python3 -c '
           import re, sys
           html = sys.stdin.read()
           sel = re.search(r"<select[^>]*id=\"id_version\"[^>]*>(.*?)</select>", html, re.S)
@@ -118,12 +126,19 @@ jobs:
       - name: Gerar no rdgen (${{ matrix.platform }})
         env:
           VER: ${{ needs.check.outputs.version }}
+          RDGEN_USER: ${{ secrets.RDGEN_USER }}
+          RDGEN_PASS: ${{ secrets.RDGEN_PASS }}
         run: |
           set -euo pipefail
+          if [ -z "${RDGEN_USER:-}" ] || [ -z "${RDGEN_PASS:-}" ]; then
+            echo "::error::Defina os secrets RDGEN_USER e RDGEN_PASS no repositório"
+            exit 1
+          fi
+          RDGEN_AUTH_URL="https://${RDGEN_USER}:${RDGEN_PASS}@${RDGEN_URL#https://}"
           # --allow-partial: o rdgen-cli tenta baixar todos os formatos possíveis (AppImage,
           # flatpak, msi...), e nem todos são gerados. O passo seguinte exige os essenciais.
           python rdgen-cli/rdgen_cli.py -v -p --allow-partial \
-            -f "$CONFIG" -s "$RDGEN_URL" \
+            -f "$CONFIG" -s "$RDGEN_AUTH_URL" \
             --set-version "$VER" --set-platform "${{ matrix.platform }}"
 
       - name: Conferir os arquivos essenciais

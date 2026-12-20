@@ -3,8 +3,8 @@
 ## Overview
 
 SelfDesk is the Self-Labs branded build of the [RustDesk](https://github.com/rustdesk/rustdesk)
-remote access client. It is not compiled here: the public [rdgen](https://rdgen.crayoneater.org)
-service builds it from [`selfdesk.json`](./selfdesk.json), and a GitHub Actions workflow downloads the
+remote access client. It is not compiled here: the self-hosted [rdgen](https://rdgen.selflabs.org)
+instance (clean fork `self-labs/rdgen`) builds it from [`selfdesk.json`](./selfdesk.json), and a GitHub Actions workflow downloads the
 results, adjusts the Linux packages and publishes them as a GitHub Release. The client comes
 preconfigured for the self-hosted server (`rustdesk-id.selflabs.org`, port 21116) and the CortenDesk
 console/API (`https://selfdesk.selflabs.org`), with no baked password.
@@ -14,7 +14,7 @@ Portuguese with full accentuation. Commit messages are in English (Conventional 
 
 ## Stack
 
-- rdgen (public instance) driven by [rdgen-cli](https://github.com/AlekseyLapunov/rdgen-cli),
+- Self-hosted rdgen (`https://rdgen.selflabs.org`, fork `self-labs/rdgen`, Caddy Basic Auth via repo secrets `RDGEN_USER`/`RDGEN_PASS`; keep `RDGEN_PASS` alphanumeric/hex because `rdgen-cli`'s `urlparse` does not unquote) driven by [rdgen-cli](https://github.com/AlekseyLapunov/rdgen-cli),
   pinned by `RDGEN_CLI_SHA` in the workflow because it runs with the repo token.
 - GitHub Actions on `ubuntu-latest`: Python 3.12 for rdgen-cli, `dpkg-deb` for the `.deb` repack,
   `bsdtar` (libarchive-tools) and `zstd` for the Arch repack.
@@ -39,7 +39,7 @@ LICENSE                    AGPL-3.0 (from RustDesk)
 ## Build and release
 
 - Nothing builds locally. A push to `master` does **not** trigger a build.
-- The workflow runs daily at 04:23 UTC (01:23 São Paulo). It reads the rdgen default version and
+- The workflow runs weekly on Sundays at 04:23 UTC (01:23 São Paulo). It reads the rdgen default version and
   builds only when the Release `v<version>` does not exist yet. Windows and Linux run one after the
   other (`max-parallel: 1`), about 40 minutes each.
 - Manual run: Actions > build > Run workflow, or
