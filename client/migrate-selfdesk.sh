@@ -117,7 +117,7 @@ server_display() { # DISPLAY do --server que esta rodando agora, como ":0"
 }
 
 # Com o Chrome Remote Desktop no ar, o --server que reinicia ve tambem a tela :20 do Google e fica
-# com ela (domjose, emanuellistofel e pelle depois do --update de 20/11/2026: DISPLAY=:20). No boot
+# com ela (visto em tres servidores depois do --update de 20/11/2026: DISPLAY=:20). No boot
 # os drop-ins poem o SelfDesk antes do Google, entao so existe o :0. Aqui repete essa ordem: para o
 # Chrome Remote Desktop, reinicia o SelfDesk, espera a tela certa e sobe o Google de novo.
 restart_on_display() {
