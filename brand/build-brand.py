@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera as imagens do cliente SelfDesk a partir do logo.png da Self-Labs.
+"""Gera as imagens do cliente SelfDesk a partir do icon.svg e do logo.png da Self-Labs.
 
 Uso: python3 build-brand.py <logo.png de origem> <pasta de saída>
 
@@ -7,27 +7,31 @@ Origem: o logo.png 512x512 da Self-Labs (digital em cima, SELF-LABS embaixo, fun
 o mesmo de cateim/DIY assets/configs/authelia-assets/logo.png.
 
 Saídas (o rdgen aceita só PNG):
-  icon.png     256x256, digital num quadrado escuro arredondado (ícone do .exe, atalho, bandeja)
+  icon.png     256x256, o icon.svg desta pasta, fundo transparente (ícone do .exe, atalho, bandeja)
   logo.png     marca na horizontal num selo escuro (tela inicial do app)
   privacy.png  1920x1080, tela do modo privacidade exibida no monitor da máquina acessada
 
 Por que o fundo escuro: o ciano e o verde da marca têm contraste 1,4 sobre o fundo claro do
 RustDesk (#EFEFF2) e somem no tema claro; o selo escuro mantém a marca legível nos dois temas.
-Por que engrossar o traço do ícone: as linhas finas da digital viram uma mancha apagada em
-32 px e 16 px (barra de tarefas, bandeja); com o traço dilatado o ícone continua aceso.
+Por que o ícone tem desenho próprio: as linhas finas da digital completa viram uma mancha em 32 px
+e 16 px (barra de tarefas, bandeja), e o rdgen gera todos os tamanhos a partir de um único PNG. O
+icon.svg é a mesma digital com 3 curvas grossas, em tons mais escuros do ciano e do verde da marca
+(contraste de 3 para 1 ou mais no branco e no escuro), então dispensa o selo.
 
-Requer Pillow e a fonte Inter (Debian: fonts-inter).
+Requer Pillow, rsvg-convert (Debian: librsvg2-bin) e a fonte Inter (Debian: fonts-inter).
 """
+import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 DARK = (11, 15, 20, 255)            # #0B0F14
 PRIVACY_TEXT = (138, 150, 163, 255)  # #8A96A3
 PRIVACY_MSG = "Sessão remota em andamento"
-ICON_STROKE = 5                      # tamanho do MaxFilter que engrossa o traço do ícone
+ICON_SVG = Path(__file__).with_name("icon.svg")
+ICON_SIZE = 256
 SS = 4                               # supersampling: desenha em 4x e reduz no fim
 
 
@@ -44,12 +48,6 @@ def split_mark(src):
     finger = src.crop((0, 0, w, rows[i] + 1))
     text = src.crop((0, rows[i + 1], w, h))
     return finger.crop(alpha_bbox(finger)), text.crop(alpha_bbox(text))
-
-
-def thicken(im, k):
-    r, g, b, a = im.split()
-    rgb = Image.merge("RGB", (r, g, b)).filter(ImageFilter.MaxFilter(k))
-    return Image.merge("RGBA", (*rgb.split(), a.filter(ImageFilter.MaxFilter(k))))
 
 
 def scale_to(im, w=None, h=None):
@@ -87,9 +85,9 @@ def main(src_path, out_dir):
     src = Image.open(src_path).convert("RGBA")
     finger, text = split_mark(src)
 
-    # icon.png: digital (dobrada de tamanho antes de engrossar, para o traço não empapar).
-    big = thicken(scale_to(finger, h=finger.height * 2), ICON_STROKE)
-    dark_tile(big, (256, 256), radius=56, pad=30).save(out / "icon.png", optimize=True)
+    # icon.png: o desenho simplificado, direto do SVG.
+    subprocess.run(["rsvg-convert", "-w", str(ICON_SIZE), "-h", str(ICON_SIZE),
+                    str(ICON_SVG), "-o", str(out / "icon.png")], check=True)
 
     # logo.png: marca horizontal num selo escuro.
     mark = horizontal_mark(finger, text)

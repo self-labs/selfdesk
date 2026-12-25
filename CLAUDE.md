@@ -18,14 +18,15 @@ Portuguese with full accentuation. Commit messages are in English (Conventional 
   pinned by `RDGEN_CLI_SHA` in the workflow because it runs with the repo token.
 - GitHub Actions on `ubuntu-latest`: Python 3.12 for rdgen-cli, `dpkg-deb` for the `.deb` repack,
   `bsdtar` (libarchive-tools) and `zstd` for the Arch repack.
-- `brand/build-brand.py`: Python 3 + Pillow + the Inter font, run by hand only.
+- `brand/build-brand.py`: Python 3 + Pillow + `rsvg-convert` + the Inter font, run by hand only.
 
 ## Structure
 
 ```
 selfdesk.json              rdgen config (Load/Save Configuration in the rdgen UI); ~700 KB because
                            it embeds the brand images as base64. Do not read it whole.
-brand/                     icon.png, logo.png, privacy.png and build-brand.py that generates them
+brand/                     icon.svg (hand-drawn icon source, simplified fingerprint), icon.png, logo.png,
+                           privacy.png and build-brand.py that generates the PNGs
 client/diagnostico-windows.ps1 read-only Windows diagnostics (system, SMART, RAM, services, Defender, events, DISM)
 client/habilitar-ssh.ps1    enable Windows OpenSSH Server (key-only, PowerShell default shell, optional -Ponte firewall restriction)
 client/migrate-selfdesk.ps1 Windows twin (MSI, scheduled task as SYSTEM; untested on Windows as of 2026-11-20)

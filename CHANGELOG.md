@@ -8,6 +8,8 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-12-25
+
 ### ✨ Added
 
 - **Utilitários Windows em `client/`** ([`client/habilitar-ssh.ps1`](./client/habilitar-ssh.ps1),
@@ -51,6 +53,12 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 
 ### 🔧 Changed
 
+- **Ícone novo, legível em tamanho pequeno** ([`brand/icon.svg`](./brand/icon.svg), `selfdesk.json`):
+  a digital completa virava uma mancha em 16 px e 32 px (bandeja e barra de tarefas), porque o rdgen gera
+  todos os tamanhos a partir de um único PNG. O ícone agora é uma digital de 3 curvas grossas, sem
+  trilhas, pulso nem quadro escuro, com fundo transparente. A logo da tela inicial e a tela de
+  privacidade continuam com a digital completa.
+- **Base atualizada para o RustDesk 1.5.5** (antes, 1.5.3).
 - **Build migrado para o `rdgen` próprio (`rdgen.selflabs.org`) e checagem semanal**
   ([`.github/workflows/build.yml`](./.github/workflows/build.yml), [`README.md`](./README.md),
   [`CLAUDE.md`](./CLAUDE.md)): sai do `rdgen.crayoneater.org` público (que passou a dar timeout de
@@ -167,5 +175,6 @@ mudanças no empacotamento entre duas versões do RustDesk ficam em `[Unreleased
 | 🐛 Fixed      | correção de defeito                       |
 | 🔐 Security   | vulnerabilidade tratada e endurecimento   |
 
-[Unreleased]: https://github.com/self-labs/selfdesk/compare/v1.5.3...HEAD
+[Unreleased]: https://github.com/self-labs/selfdesk/compare/v1.5.5...HEAD
+[1.5.5]: https://github.com/self-labs/selfdesk/compare/v1.5.3...v1.5.5
 [1.5.3]: https://github.com/self-labs/selfdesk/releases/tag/v1.5.3

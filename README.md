@@ -318,8 +318,9 @@ rdgen, e `force` refaz uma Release que já existe (por exemplo, depois de mudar 
 
 - **Configuração:** abra o rdgen próprio (`https://rdgen.selflabs.org`), use **Load Configuration** com o
   `selfdesk.json`, ajuste e salve com **Save Configuration** por cima dele. Depois rode o workflow com `force`.
-- **Imagens:** as três de [`brand/`](./brand/) (ícone, logo e tela de privacidade) saem do
-  [`build-brand.py`](./brand/build-brand.py) a partir do logo da Self-Labs. Regeradas, elas precisam
+- **Imagens:** as três de [`brand/`](./brand/) saem do [`build-brand.py`](./brand/build-brand.py): o ícone
+  a partir do [`icon.svg`](./brand/icon.svg), a logo e a tela de privacidade a partir do logo da
+  Self-Labs. Regeradas, elas precisam
   voltar para dentro do JSON (pelo **Load/Save** do rdgen).
 
 ## Créditos e licença
