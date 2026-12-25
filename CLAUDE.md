@@ -98,9 +98,11 @@ to the same layout:
   link. Side effect: the logs become `selfdesk_rCURRENT.log`, and anything that greps for
   `SelfDesk --server` must accept the lowercase name.
 - The `key` in `selfdesk.json` is the server's **public** key; it is meant to be in the client.
-- CortenDesk (`/downloads` on `selfdesk.selflabs.org`) serves its own uploaded copies of the
-  `.exe` and `.deb`, stored on the server, not links to the Release. After a new Release they must be
-  uploaded again by hand.
+- CortenDesk (`/downloads` on `selfdesk.selflabs.org`) serves its own copies of the `.exe` and
+  `.deb`, not links to the Release. `sync-selfdesk-downloads.timer` on the VPS Oracle aligns them
+  with the latest Release every Sunday at 03:30 (script: `cateim/DIY`
+  `assets/configs/cortendesk-sync-downloads.sh`). After a manual build, run it by hand:
+  `ssh vps-oracle sudo systemctl start sync-selfdesk-downloads`.
 - The `actions/*@v4`/`@v5` versions in the workflow run on Node 20, which GitHub is deprecating.
 
 ## Conventions
